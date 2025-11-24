@@ -1,7 +1,7 @@
-from datetime import date
 from typing import Optional
 from pydantic import BaseModel
 from datetime import datetime, date
+
 # ================== ESPECIES ==================
 
 class EspecieBase(BaseModel):
@@ -212,22 +212,20 @@ class InventarioRead(InventarioBase):
 
     class Config:
         from_attributes = True
-
-
 # ================== MOVIMIENTOS DE INVENTARIO ==================
 
 class MovimientoInventarioBase(BaseModel):
     id_item: int
-    tipo: str           # ENTRADA o SALIDA
+    tipo: str
     cantidad: float
     referencia: Optional[str] = None
+    id_voluntario: int    # 👈 OBLIGATORIO SEGÚN BD
 
 
 class MovimientoInventarioCreate(MovimientoInventarioBase):
     pass
 
 
-# Para simplificar, sólo permitimos actualizar referencia
 class MovimientoInventarioUpdate(BaseModel):
     referencia: Optional[str] = None
 
@@ -237,6 +235,7 @@ class MovimientoInventarioRead(MovimientoInventarioBase):
     fecha: datetime
 
     class Config:
+        orm_mode = True
         from_attributes = True
 # ================== JAULAS ==================
 

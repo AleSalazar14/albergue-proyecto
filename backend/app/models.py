@@ -264,6 +264,13 @@ class MovimientoInventario(Base):
     referencia = Column(String(120), nullable=True)
 
     item = relationship("Inventario", back_populates="movimientos")
+    id_voluntario = Column(
+    Integer,
+    ForeignKey("sh_albergue.voluntarios.id_persona"),
+    nullable=False
+    )
+
+    voluntario = relationship("Voluntario")
 
 # ========== SEGUIMIENTOS DE ADOPCIÓN ==========
 

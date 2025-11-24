@@ -50,6 +50,11 @@ def crear_movimiento(
     if not item:
         raise HTTPException(status_code=400, detail="Item de inventario inválido")
 
+    # 👇 NUEVO: validar voluntario
+    voluntario = db.query(models.Voluntario).get(data.id_voluntario)
+    if not voluntario:
+        raise HTTPException(status_code=400, detail="Voluntario inválido")
+
     tipo = data.tipo.upper()
     if tipo not in ("ENTRADA", "SALIDA"):
         raise HTTPException(status_code=400, detail="Tipo debe ser ENTRADA o SALIDA")
@@ -78,6 +83,7 @@ def crear_movimiento(
         tipo=tipo,
         cantidad=data.cantidad,
         referencia=data.referencia,
+        id_voluntario=data.id_voluntario,  # 👈 AQUÍ SE USA
     )
     item.stock_actual = nuevo_stock
 
@@ -86,6 +92,7 @@ def crear_movimiento(
     db.commit()
     db.refresh(mov)
     return mov
+
 
 
 @router.put("/{id_mov}", response_model=schemas.MovimientoInventarioRead)

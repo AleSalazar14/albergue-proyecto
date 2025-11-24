@@ -9,8 +9,14 @@ import {
   CircularProgress,
 } from "@mui/material";
 import api from "../api/client";
-import { jsPDF } from "jspdf";
-import "jspdf-autotable";
+// ⛔ QUITA esto:
+// import { jsPDF } from "jspdf";
+// import "jspdf-autotable";
+
+// ✅ USA esto:
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import { getAnimales } from "../api/animalesApi";
 
 export default function ReportesPage() {
   const [loading, setLoading] = useState(false);
@@ -20,8 +26,8 @@ export default function ReportesPage() {
     try {
       setLoading(true);
 
-      const res = await api.get("/api/animales");
-      const animales = res.data ?? [];
+      // 👇 Usamos la API que ya funciona en la otra página
+      const animales = (await getAnimales()) ?? [];
 
       // Agrupamos por estado
       const conteo = animales.reduce((acc, a) => {
@@ -45,7 +51,7 @@ export default function ReportesPage() {
         24
       );
 
-      doc.autoTable({
+      autoTable(doc, {
         startY: 30,
         head: [["Estado", "Cantidad"]],
         body: rows,
@@ -66,7 +72,9 @@ export default function ReportesPage() {
       setLoading(true);
 
       const invRes = await api.get("/api/inventario");
-      const inventario = res.data ?? [];
+      const inventario = invRes.data ?? [];
+
+
 
       const itemsCriticos = inventario.filter(
         (it) => Number(it.stock_actual) <= Number(it.stock_minimo)
@@ -91,7 +99,7 @@ export default function ReportesPage() {
         24
       );
 
-      doc.autoTable({
+      autoTable(doc, {
         startY: 30,
         head: [
           [
@@ -114,6 +122,7 @@ export default function ReportesPage() {
       setLoading(false);
     }
   };
+
 
   // ============ REPORTE 3 (ejemplo): Adopciones completas ============
   const handleReporteAdopcionesCompletadas = async () => {
@@ -145,7 +154,7 @@ export default function ReportesPage() {
         24
       );
 
-      doc.autoTable({
+      dautoTable(doc, {
         startY: 30,
         head: [
           ["ID adopción", "ID animal", "ID persona", "Fecha", "Cuota (Bs.)"],

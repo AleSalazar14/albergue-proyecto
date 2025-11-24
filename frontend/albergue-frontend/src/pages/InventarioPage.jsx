@@ -198,7 +198,11 @@ export default function InventarioPage() {
       tipo: movValues.tipo,
       cantidad: Number(movValues.cantidad),
       referencia: movValues.referencia || null,
+      id_voluntario: 4, // 👈 POR AHORA FIJO (Juan)
     };
+
+
+
 
     try {
       await createMovimientoInventario(payload);
